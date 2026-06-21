@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Search Typeahead</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app">
+
+    <header class="topbar">
+        <span class="topbar-title">Search Typeahead</span>
+        <span class="topbar-sub">Distributed Cache · Consistent Hashing · Trie Index</span>
+    </header>
+
+    <div class="grid">
+
+        <!-- System telemetry -->
+        <aside class="panel panel-system">
+            <div class="panel-head">
+                <h2 class="panel-label">System</h2>
+            </div>
+            <div class="panel-body scroll">
+                <dl class="metrics">
+                    <div class="metric"><dt>Cache hit rate</dt><dd id="m-hit">-</dd></div>
+                    <div class="metric"><dt>Cache hits</dt><dd id="m-hits">-</dd></div>
+                    <div class="metric"><dt>Cache misses</dt><dd id="m-miss">-</dd></div>
+                    <div class="metric"><dt>Latency p50</dt><dd id="m-p50">-</dd></div>
+                    <div class="metric"><dt>Latency p95</dt><dd id="m-p95">-</dd></div>
+                    <div class="metric"><dt>DB write rows</dt><dd id="m-rows">-</dd></div>
+                    <div class="metric"><dt>DB write ops</dt><dd id="m-ops">-</dd></div>
+                    <div class="metric"><dt>Write reduction</dt><dd id="m-rdx">-</dd></div>
+                    <div class="metric"><dt>Submissions</dt><dd id="m-sub">-</dd></div>
+                    <div class="metric"><dt>Index rows</dt><dd id="m-index">-</dd></div>
+                    <div class="metric"><dt>Cache nodes</dt><dd>03</dd></div>
+                </dl>
+            </div>
+        </aside>
+
+        <!-- Search -->
+        <main class="panel panel-search">
+            <div class="panel-head">
+                <h2 class="panel-label">Query</h2>
+                <div class="seg" role="radiogroup" aria-label="Sort mode">
+                    <button id="mode-base"     class="seg-btn active" aria-checked="true">Base</button>
+                    <button id="mode-trending" class="seg-btn"        aria-checked="false">Recent</button>
+                </div>
+            </div>
+            <div class="panel-body search-body">
+                <div class="search-wrap">
+                    <div class="search-field">
+                        <input
+                            id="search-input"
+                            type="text"
+                            autocomplete="off"
+                            spellcheck="false"
+                            placeholder="Type to search…"
+                            aria-label="Search"
+                            aria-expanded="false"
+                            aria-controls="suggestions"
+                            role="combobox"
+                        />
+                        <button id="search-btn" class="search-btn">Search</button>
+                    </div>
+                    <div id="spinner" class="spinner hidden" aria-hidden="true"></div>
+                    <ul id="suggestions" class="suggestions hidden" role="listbox"></ul>
+                </div>
+
+                <p id="status" class="status" role="status"></p>
+
+                <!-- Dummy response readout (assignment §9) -->
+                <div id="response" class="resp hidden">
+                    <span class="resp-key">Response</span>
+                    <span id="response-body" class="resp-val"></span>
+                </div>
+            </div>
+        </main>
+
+        <!-- Trending -->
+        <aside class="panel panel-trending">
+            <div class="panel-head">
+                <h2 class="panel-label">Trending</h2>
+            </div>
+            <div class="panel-body scroll">
+                <ol id="trending-list" class="trending-list">
+                    <li class="trending-empty">No entries provisioned.</li>
+                </ol>
+            </div>
+        </aside>
+
+    </div><!-- /grid -->
+
+</div><!-- /app -->
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+# Single-command local stack: Postgres + 3 Redis cache nodes + the app.
+#
+#   docker compose up --build
+#
+# The app auto-loads the dataset on first boot and serves the UI at
+# http://localhost:3000
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: typeahead
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Postgres runs this on first init (empty data dir) to create the schema.
+      - ./data/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d typeahead"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  redis-0:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis0:/data
+
+  redis-1:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis1:/data
+
+  redis-2:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6381:6379"
+    volumes:
+      - redis2:/data
+
+  app:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: ./config.env
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis-0:
+        condition: service_started
+      redis-1:
+        condition: service_started
+      redis-2:
+        condition: service_started
+
+volumes:
+  pgdata:
+  redis0:
+  redis1:
+  redis2:

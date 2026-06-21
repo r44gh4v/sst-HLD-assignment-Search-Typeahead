@@ -1,0 +1,504 @@
+/* ============================================================================
+   Search Typeahead - modern light UI
+   ============================================================================ */
+
+:root {
+    --bg:            #f1f5f9;
+    --surface:       #ffffff;
+    --surface-alt:   #f8fafc;
+    --border:        #e2e8f0;
+
+    --text:          #0f172a;
+    --text-muted:    #64748b;
+    --text-subtle:   #94a3b8;
+
+    --accent:        #2563eb;
+    --accent-dark:   #1d4ed8;
+    --accent-tint:   #eff6ff;
+    --accent-ring:   rgba(37, 99, 235, 0.18);
+
+    --green:         #059669;
+    --err:           #dc2626;
+
+    --font:   system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono:   ui-monospace, "Cascadia Code", "Consolas", "Menlo", monospace;
+
+    --r:   8px;
+    --r-s: 6px;
+
+    --shadow-xs: 0 1px 2px rgba(15,23,42,.05);
+    --shadow-s:  0 1px 3px rgba(15,23,42,.08), 0 1px 2px rgba(15,23,42,.04);
+    --shadow-l:  0 12px 24px rgba(15,23,42,.09), 0 4px 8px rgba(15,23,42,.04);
+}
+
+/* ---------- Reset ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { color-scheme: light; }
+
+body {
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    height: 100vh;
+    overflow: hidden;
+    padding: 16px;
+}
+
+/* ---------- App shell ---------- */
+.app {
+    max-width: 1440px;
+    height: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* ---------- Top bar ---------- */
+.topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    height: 44px;
+    padding: 0 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    box-shadow: var(--shadow-xs);
+}
+
+.topbar-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.topbar-sub {
+    font-size: 12px;
+    color: var(--text-subtle);
+    margin-left: auto;
+}
+
+/* ---------- Grid ---------- */
+.grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: 260px minmax(0, 1fr) 300px;
+    grid-template-rows: 1fr;
+}
+
+/* ---------- Panel ---------- */
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    box-shadow: var(--shadow-s);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.panel-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    height: 42px;
+    padding: 0 16px;
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border);
+}
+
+.panel-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.panel-body {
+    flex: 1;
+    min-height: 0;
+    padding: 16px;
+}
+
+.panel-body.scroll {
+    overflow-y: auto;
+}
+
+/* ---------- Segmented control (mode toggle) ---------- */
+.seg {
+    display: flex;
+    margin-left: auto;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--r-s);
+    overflow: hidden;
+}
+
+.seg-btn {
+    background: transparent;
+    border: none;
+    padding: 5px 14px;
+    min-height: 30px;
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+}
+
+.seg-btn + .seg-btn {
+    border-left: 1px solid var(--border);
+}
+
+.seg-btn:hover { color: var(--text); background: var(--surface); }
+
+.seg-btn.active {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* ---------- Search panel body ---------- */
+.search-body {
+    display: flex;
+    flex-direction: column;
+}
+
+.search-wrap {
+    position: relative;
+}
+
+.search-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 48px;
+    padding: 0 6px 0 16px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--r);
+    box-shadow: var(--shadow-xs);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.search-field:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+#search-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: var(--font);
+    font-size: 15px;
+    color: var(--text);
+    caret-color: var(--accent);
+}
+
+#search-input::placeholder { color: var(--text-subtle); }
+
+.search-btn {
+    flex-shrink: 0;
+    height: 36px;
+    padding: 0 18px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: calc(var(--r) - 2px);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.12s;
+}
+
+.search-btn:hover  { background: var(--accent-dark); }
+.search-btn:active { filter: brightness(0.94); }
+
+/* ---------- Suggestions dropdown ---------- */
+.suggestions {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    list-style: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    overflow: hidden auto;
+    max-height: 54vh;
+    z-index: 50;
+    box-shadow: var(--shadow-l);
+}
+
+.suggestion {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.1s;
+}
+
+.suggestion:last-child { border-bottom: none; }
+
+.suggestion:hover,
+.suggestion.active { background: var(--accent-tint); }
+
+.suggestion .q {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.suggestion .q b { color: var(--accent); font-weight: 600; }
+
+.suggestion .count {
+    flex-shrink: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--green);
+    font-feature-settings: "tnum" 1;
+}
+
+.suggestion .count .recent { color: var(--accent); }
+
+.suggestion-empty {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+/* ---------- Spinner ---------- */
+.spinner {
+    position: absolute;
+    right: 80px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.55s linear infinite;
+    z-index: 2;
+}
+
+@keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
+
+/* ---------- Status line ---------- */
+.status {
+    min-height: 20px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.status.error { color: var(--err); }
+
+/* ---------- Response readout ---------- */
+.resp {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: var(--accent-tint);
+    border: 1px solid #bfdbfe;
+    border-left: 3px solid var(--accent);
+    border-radius: var(--r-s);
+}
+
+.resp-key {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+}
+
+.resp-val {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-feature-settings: "tnum" 1;
+}
+
+/* ---------- Metrics list ---------- */
+.metrics { display: flex; flex-direction: column; }
+
+.metric {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.metric:last-child { border-bottom: none; }
+
+.metric dt {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.metric dd {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--green);
+    font-feature-settings: "tnum" 1;
+}
+
+/* ---------- Trending list ---------- */
+.trending-list {
+    list-style: none;
+    counter-reset: rank;
+}
+
+.trending-list li {
+    counter-increment: rank;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 8px;
+    border-radius: var(--r-s);
+    cursor: pointer;
+    transition: background 0.1s;
+}
+
+.trending-list li:not(.trending-empty):hover {
+    background: var(--accent-tint);
+}
+
+.trending-list li.trending-empty {
+    color: var(--text-muted);
+    font-size: 13px;
+    justify-content: center;
+    padding: 20px;
+    cursor: default;
+}
+
+.trending-list li:not(.trending-empty)::before {
+    content: counter(rank, decimal-leading-zero);
+    flex-shrink: 0;
+    width: 2.4ch;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--green);
+    font-feature-settings: "tnum" 1;
+}
+
+.t-query {
+    flex: 1;
+    min-width: 0;
+    font-size: 13.5px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.trending-list li:hover .t-query { color: var(--accent); }
+
+.t-meta {
+    flex-shrink: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--green);
+    font-feature-settings: "tnum" 1;
+}
+
+.t-meta .recent { color: var(--accent); }
+
+/* ---------- Utility ---------- */
+.hidden { display: none !important; }
+
+/* ---------- Scrollbar styling (light) ---------- */
+.scroll::-webkit-scrollbar { width: 4px; }
+.scroll::-webkit-scrollbar-track { background: transparent; }
+.scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.scroll::-webkit-scrollbar-thumb:hover { background: var(--text-subtle); }
+
+/* =============================================================================
+   Responsive
+   ============================================================================= */
+
+/* Tablet: 2-col (search + trending top, system spans full below) */
+@media (max-width: 940px) {
+    body { height: auto; overflow: auto; }
+
+    .grid {
+        grid-template-columns: minmax(0, 1fr) 280px;
+        grid-template-rows: auto auto;
+        grid-template-areas:
+            "search trending"
+            "system system";
+    }
+
+    .panel-system  { grid-area: system; }
+    .panel-search  { grid-area: search; }
+    .panel-trending { grid-area: trending; }
+
+    .panel-body.scroll { max-height: 320px; }
+}
+
+/* Mobile: single column stack */
+@media (max-width: 640px) {
+    .grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+        grid-template-areas:
+            "search"
+            "trending"
+            "system";
+    }
+
+    .suggestions { max-height: 40vh; }
+}
+
+/* Small: tighten chrome */
+@media (max-width: 480px) {
+    body { padding: 10px; }
+
+    .app { gap: 8px; }
+    .grid { gap: 8px; }
+
+    .topbar-sub { display: none; }
+
+    .panel-head {
+        flex-wrap: wrap;
+        height: auto;
+        padding: 8px 12px;
+        gap: 6px;
+    }
+
+    .seg { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spinner { animation: none; }
+}
